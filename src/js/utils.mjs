@@ -1,0 +1,16 @@
+export async function loadTemplate(path) {
+    const response = await fetch(`${import.meta.env.BASE_URL}${path}`);
+    if (!response.ok) throw new Error(`Couldn't load ${path}`);
+    return response.text();
+}
+
+export async function loadHeaderFooter() {
+    const [header, footer] = await Promise.all([
+        loadTemplate("partials/header.html"),
+        loadTemplate("partials/footer.html"),
+    ]);
+
+    document.querySelector("#main-header").innerHTML = header;
+    document.querySelector("#main-footer").innerHTML = footer;
+    document.querySelector("#year").textContent = new Date().getFullYear();
+}
