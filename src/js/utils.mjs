@@ -14,3 +14,7 @@ export async function loadHeaderFooter() {
     document.querySelector("#main-footer").innerHTML = footer;
     document.querySelector("#year").textContent = new Date().getFullYear();
 }
+
+export function getParam(name) {
+    return new URLSearchParams(window.location.search).get(name);
+}
