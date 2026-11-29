@@ -11,6 +11,15 @@
     <header id="main-header"></header>
     <main>
         <h1>Find a Character</h1>
+
+        <form id="search-form" class="search-form">
+            <label for="search-input">Character Name</label>
+            <input type="search" id="search-input" placeholder="e.g. Mickey Mouse" required>
+            <button type="submit">Search</button>
+        </form>
+
+        <p id="search-status" class="search_status" aria-live="polite"></p>
+        <ul id="results" class="result"></ul>
     </main>
     <footer id="main-footer"></footer>
 
