@@ -25,6 +25,24 @@ export async function getResortLive() {
     return parks.flat();
 }
 
+function todayInPark(timeZone) {
+    return new Date().toLocaleDateString("en-CA", { timeZone });
+}
+
+export async function getParkHoursToday(parkId) {
+    const json = await getJson(`${THEMEPARKS_API}/entity/${parkId}/schedule`);
+    const today = todayInPark(json.timezone);
+    const hours = json.schedule.find(
+        (day) => day.date === today && day.type === "OPERATING"
+    );
+    return { name: json.name, timezone: json.timezone, hours: hours ?? null };
+}
+
+export async function getResortHoursToday() {
+    return Promise.all(
+        Object.values(DISNEYLAND_PARKS).map((id) => getParkHoursToday(id))
+    );
+}
 
 function normalize(name) {
     return name.toLowerCase()
@@ -34,20 +52,23 @@ function normalize(name) {
         .trim();
 }
 
+export function findRide(attractionName, liveRides) {
+    const target = normalize(attractionName);
+    return (
+        liveRides.find((item) => {
+            const live = normalize(item.name);
+            return live === target || live.includes(target) || target.includes(live);
+        }) ?? null
+    );
+}
+
 export function matchRides(attractionNames, liveRides) {
     return attractionNames
-        .map((attraction) => {
-            const target = normalize(attraction);
-            const ride = liveRides.find((item) => {
-                const live = normalize(item.name);
-                return live === target || live.includes(target) || target.includes(live);
-            });
-            if (!ride) return null;
-            return {
-                name: ride.name,
-                status: ride.status,
-                waitTime: ride.queue?.STANDBY?.waitTime ?? null,
-            };
-        })
-        .filter(Boolean);
+        .map((attraction) => findRide(attraction, liveRides))
+        .filter(Boolean)
+        .map((ride) => ({
+            name: ride.name,
+            status: ride.status,
+            waitTime: ride.queue?.STANDBY?.waitTime ?? null,
+        }));
 }

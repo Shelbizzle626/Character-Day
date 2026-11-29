@@ -18,3 +18,11 @@ export async function loadHeaderFooter() {
 export function getParam(name) {
     return new URLSearchParams(window.location.search).get(name);
 }
+
+export function formatTime(isoString, timeZone) {
+    return new Date(isoString).toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone,
+    });
+}
