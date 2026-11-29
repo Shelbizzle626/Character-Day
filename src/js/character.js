@@ -1,6 +1,7 @@
 import { loadHeaderFooter, getParam, formatTime } from "./utils.mjs";
 import { getCharacterById } from "./disneyApi.mjs";
 import { getResortLive, getResortHoursToday, findRide } from "./themeParksApi.mjs";
+import { isFavorite, toggleFavorite } from "./favorites.mjs";
 
 loadHeaderFooter();
 
@@ -29,6 +30,7 @@ function characterTemplate(character) {
 
     return `
     <h1>${character.name}</h1>
+<button type="button" id="favorite-btn" class="favorite-btn" aria-pressed="false">☆ Add to Favorites</button>
     ${image}
     ${listSection("Films", character.films)}
     ${listSection("TV Shows", character.tvShows)}
@@ -50,8 +52,7 @@ async function init() {
 
         document.title = `${character.name} | Character Day`;
         container.innerHTML = characterTemplate(character);
-        document.title = `${character.name} | Character Day`;
-        container.innerHTML = characterTemplate(character);
+        setupFavoriteButton(character);
 
         if (character.parkAttractions?.length) {
             loadRideStatus(character.parkAttractions);
@@ -131,6 +132,21 @@ async function loadRideStatus(attractions) {
       <p>Live ride status is unavailable right now.</p>
       <ul>${attractions.map((name) => `<li>${name}</li>`).join("")}</ul>`;
     }
+}
+
+function updateFavoriteButton(button, saved) {
+    button.textContent = saved ? "★ Favorited" : "☆ Add to Favorites";
+    button.setAttribute("aria-pressed", saved);
+}
+
+function setupFavoriteButton(character) {
+    const button = document.querySelector("#favorite-btn");
+    updateFavoriteButton(button, isFavorite(character._id));
+
+    button.addEventListener("click", () => {
+        const saved = toggleFavorite(character);
+        updateFavoriteButton(button, saved);
+    });
 }
 
 init();

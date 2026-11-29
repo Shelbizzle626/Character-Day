@@ -26,3 +26,15 @@ export function formatTime(isoString, timeZone) {
         timeZone,
     });
 }
+
+export function getLocalStorage(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key));
+    } catch {
+        return null;
+    }
+}
+
+export function setLocalStorage(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+}
