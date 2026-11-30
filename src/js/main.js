@@ -1,4 +1,4 @@
-import { loadHeaderFooter } from "./utils.mjs";
+import { loadHeaderFooter, getParam } from "./utils.mjs";
 import { searchCharacters } from "./disneyApi.mjs";
 
 loadHeaderFooter();
@@ -22,12 +22,7 @@ function resultCardTemplate(character) {
     </li>`;
 }
 
-async function handleSearch(event) {
-    event.preventDefault();
-
-    const name = input.value.trim();
-    if (!name) return;
-
+async function runSearch(name) {
     status.textContent = "Searching…";
     results.innerHTML = "";
 
@@ -47,4 +42,23 @@ async function handleSearch(event) {
     }
 }
 
+function handleSearch(event) {
+    event.preventDefault();
+
+    const name = input.value.trim();
+    if (!name) return;
+
+    const url = new URL(window.location);
+    url.searchParams.set("q", name);
+    history.replaceState(null, "", url);
+
+    runSearch(name);
+}
+
 form.addEventListener("submit", handleSearch);
+
+const initialQuery = getParam("q");
+if (initialQuery) {
+    input.value = initialQuery;
+    runSearch(initialQuery);
+}

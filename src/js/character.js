@@ -12,10 +12,10 @@ const container = document.querySelector("#character-details");
 function listSection(title, items) {
     if (!items || items.length === 0) return "";
     return `
-    <section class="detail-list">
-      <h2>${title}</h2>
+    <details class="detail-list">
+      <summary><span>${title}</span><span class="count">${items.length}</span></summary>
       <ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>
-    </section>`;
+    </details>`;
 }
 
 function characterTemplate(character) {
@@ -24,20 +24,27 @@ function characterTemplate(character) {
         : "";
 
     const attractions = character.parkAttractions?.length
-        ? `<section class="detail-list" id="attractions">
+        ? `<section class="attractions" id="attractions">
          <h2>Disneyland Attractions</h2>
          <p>Loading ride status…</p>
        </section>`
         : "";
 
     return `
-    <h1>${character.name}</h1>
-<button type="button" id="favorite-btn" class="favorite-btn" aria-pressed="false">☆ Add to Favorites</button>
-    ${image}
-    ${listSection("Films", character.films)}
-    ${listSection("TV Shows", character.tvShows)}
-    ${attractions}
-  `;
+    <div class="character-layout">
+      <div class="character-media">${image}</div>
+      <div class="character-info">
+        <div class="character-heading">
+          <h1>${character.name}</h1>
+          <button type="button" id="favorite-btn" class="favorite-btn" aria-pressed="false">☆ Favorite</button>
+        </div>
+        <div class="detail-lists">
+          ${listSection("Films", character.films)}
+          ${listSection("TV Shows", character.tvShows)}
+        </div>
+        ${attractions}
+      </div>
+    </div>`;
 }
 
 async function init() {
@@ -66,18 +73,18 @@ async function init() {
 }
 
 function updateDayButton(button, added) {
-    button.textContent = added ? "✓ In My Day" : "+ Add to My Day";
+    button.textContent = added ? "✓ In My Day" : "+ My Day";
     button.setAttribute("aria-pressed", added);
 }
 
 function rideRowTemplate(row) {
     const added = isInDay(row.ride.id);
     return `
-    <li>
+    <li class="ride_row">
       <span class="ride-name">${row.name}</span>
       ${rideStatusTemplate(row.ride)}
       <button type="button" class="day-btn" data-ride-id="${row.ride.id}" aria-pressed="${added}">
-        ${added ? "✓ In My Day" : "+ Add to My Day"}
+        ${added ? "✓ In My Day" : "+ My Day"}
       </button>
     </li>`;
 }
@@ -128,7 +135,7 @@ async function loadRideStatus(character) {
 }
 
 function updateFavoriteButton(button, saved) {
-    button.textContent = saved ? "★ Favorited" : "☆ Add to Favorites";
+    button.textContent = saved ? "★ Favorited" : "☆ Favorite";
     button.setAttribute("aria-pressed", saved);
 }
 

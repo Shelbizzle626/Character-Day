@@ -8,7 +8,7 @@ const STATUS_LABELS = {
 
 export function rideStatusTemplate(ride) {
     if (!ride) {
-        return `<span class="ride-status closed">Status unavailable</span>`;
+        return `<span class="ride-status unknown">Status unavailable</span>`;
     }
 
     if (ride.status === "OPERATING") {
@@ -18,7 +18,8 @@ export function rideStatusTemplate(ride) {
     }
 
     const label = STATUS_LABELS[ride.status] ?? ride.status;
-    return `<span class="ride-status closed">${label}</span>`;
+    const style = ride.status === "DOWN" ? "down" : "closed";
+    return `<span class="ride-status ${style}">${label}</span>`;
 }
 
 export function parkHoursTemplate(parks) {

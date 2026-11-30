@@ -4,6 +4,15 @@ export async function loadTemplate(path) {
     return response.text();
 }
 
+function markCurrentPage() {
+    const page = window.location.pathname.split("/").pop() || "index.html";
+    document.querySelectorAll("#main-header nav a").forEach((link) => {
+        if (link.getAttribute("href") === page) {
+            link.setAttribute("aria-current", "page");
+        }
+    });
+}
+
 export async function loadHeaderFooter() {
     const [header, footer] = await Promise.all([
         loadTemplate("partials/header.html"),
@@ -13,7 +22,9 @@ export async function loadHeaderFooter() {
     document.querySelector("#main-header").innerHTML = header;
     document.querySelector("#main-footer").innerHTML = footer;
     document.querySelector("#year").textContent = new Date().getFullYear();
+    markCurrentPage();
 }
+
 
 export function getParam(name) {
     return new URLSearchParams(window.location.search).get(name);

@@ -2,9 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Document</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="/css/style.css">
     <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -13,13 +18,13 @@
         <h1>Find a Character</h1>
 
         <form id="search-form" class="search-form">
-            <label for="search-input">Character Name</label>
+            <label for="search-input" class="visually-hidden">Character Name</label>
             <input type="search" id="search-input" placeholder="e.g. Mickey Mouse" required>
             <button type="submit">Search</button>
         </form>
 
         <p id="search-status" class="search_status" aria-live="polite"></p>
-        <ul id="results" class="result"></ul>
+        <ul id="results" class="results"></ul>
     </main>
     <footer id="main-footer"></footer>
 
