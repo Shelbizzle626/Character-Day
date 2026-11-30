@@ -35,7 +35,7 @@ export async function getParkHoursToday(parkId) {
     const hours = json.schedule.find(
         (day) => day.date === today && day.type === "OPERATING"
     );
-    return { name: json.name, timezone: json.timezone, hours: hours ?? null };
+    return { id: parkId, name: json.name, timezone: json.timezone, hours: hours ?? null };
 }
 
 export async function getResortHoursToday() {

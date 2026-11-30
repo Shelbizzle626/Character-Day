@@ -1,7 +1,9 @@
-import { loadHeaderFooter, getParam, formatTime } from "./utils.mjs";
+import { loadHeaderFooter, getParam, } from "./utils.mjs";
 import { getCharacterById } from "./disneyApi.mjs";
 import { getResortLive, getResortHoursToday, findRide } from "./themeParksApi.mjs";
 import { isFavorite, toggleFavorite } from "./favorites.mjs";
+import { isInDay, toggleRide } from "./characterDay.mjs";
+import { rideStatusTemplate, parkHoursTemplate } from "./rideTemplates.mjs";
 
 loadHeaderFooter();
 
@@ -23,7 +25,7 @@ function characterTemplate(character) {
 
     const attractions = character.parkAttractions?.length
         ? `<section class="detail-list" id="attractions">
-         <h2>Park Attractions</h2>
+         <h2>Disneyland Attractions</h2>
          <p>Loading ride status…</p>
        </section>`
         : "";
@@ -55,7 +57,7 @@ async function init() {
         setupFavoriteButton(character);
 
         if (character.parkAttractions?.length) {
-            loadRideStatus(character.parkAttractions);
+            loadRideStatus(character);
         }
     } catch (error) {
         console.error(error);
@@ -63,41 +65,25 @@ async function init() {
     }
 }
 
-const STATUS_LABELS = {
-    CLOSED: "Closed",
-    DOWN: "Temporarily down",
-    REFURBISHMENT: "Under refurbishment",
-};
-
-function rideStatusTemplate(ride) {
-    if (ride.status === "OPERATING") {
-        const wait = ride.queue?.STANDBY?.waitTime;
-        const waitText = wait != null ? ` · ${wait} min wait` : "";
-        return `<span class="ride-status open">Open${waitText}</span>`;
-    }
-
-    const label = STATUS_LABELS[ride.status] ?? ride.status;
-    return `<span class="ride-status closed">${label}</span>`;
+function updateDayButton(button, added) {
+    button.textContent = added ? "✓ In My Day" : "+ Add to My Day";
+    button.setAttribute("aria-pressed", added);
 }
 
-function parkHoursTemplate(parks) {
-    const items = parks
-        .map((park) => {
-            const text = park.hours
-                ? `${formatTime(park.hours.openingTime, park.timezone)} – ${formatTime(park.hours.closingTime, park.timezone)}`
-                : "Closed today";
-            return `<li><strong>${park.name}:</strong> ${text}</li>`;
-        })
-        .join("");
-
+function rideRowTemplate(row) {
+    const added = isInDay(row.ride.id);
     return `
-    <div class="park-hours">
-      <h3>Today's Park Hours <small>(Pacific Time)</small></h3>
-      <ul>${items}</ul>
-    </div>`;
+    <li>
+      <span class="ride-name">${row.name}</span>
+      ${rideStatusTemplate(row.ride)}
+      <button type="button" class="day-btn" data-ride-id="${row.ride.id}" aria-pressed="${added}">
+        ${added ? "✓ In My Day" : "+ Add to My Day"}
+      </button>
+    </li>`;
 }
 
-async function loadRideStatus(attractions) {
+async function loadRideStatus(character) {
+    const attractions = character.parkAttractions;
     const section = document.querySelector("#attractions");
 
     try {
@@ -121,14 +107,21 @@ async function loadRideStatus(attractions) {
   <h2>Disneyland Attractions</h2>
   ${parkHoursTemplate(parkHours)}
   <ul class="ride-list">
-    ${rows
-                .map((row) => `<li><span class="ride-name">${row.name}</span> ${rideStatusTemplate(row.ride)}</li>`)
-                .join("")}
+    ${rows.map(rideRowTemplate).join("")}
   </ul>`;
+
+        section.querySelector(".ride-list").addEventListener("click", (event) => {
+            const button = event.target.closest(".day-btn");
+            if (!button) return;
+
+            const row = rows.find((r) => r.ride.id === button.dataset.rideId);
+            const added = toggleRide(row.ride, character);
+            updateDayButton(button, added);
+        });
     } catch (error) {
         console.error(error);
         section.innerHTML = `
-      <h2>Park Attractions</h2>
+      <h2>Disneyland Attractions</h2>
       <p>Live ride status is unavailable right now.</p>
       <ul>${attractions.map((name) => `<li>${name}</li>`).join("")}</ul>`;
     }
