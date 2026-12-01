@@ -1,4 +1,4 @@
-import { loadHeaderFooter, getParam, } from "./utils.mjs";
+import { loadHeaderFooter, getParam, loadingTemplate } from "./utils.mjs";
 import { getCharacterById } from "./disneyApi.mjs";
 import { getResortLive, getResortHoursToday, findRide } from "./themeParksApi.mjs";
 import { isFavorite, toggleFavorite } from "./favorites.mjs";
@@ -26,7 +26,7 @@ function characterTemplate(character) {
     const attractions = character.parkAttractions?.length
         ? `<section class="attractions" id="attractions">
          <h2>Disneyland Attractions</h2>
-         <p>Loading ride status…</p>
+         <p>${loadingTemplate("Loading ride status…")}</p>
        </section>`
         : "";
 
@@ -124,6 +124,10 @@ async function loadRideStatus(character) {
             const row = rows.find((r) => r.ride.id === button.dataset.rideId);
             const added = toggleRide(row.ride, character);
             updateDayButton(button, added);
+            if (added) button.classList.add("pop");
+            section.querySelector(".ride-list").addEventListener("animationend", (event) => {
+                event.target.classList.remove("pop");
+            });
         });
     } catch (error) {
         console.error(error);
@@ -146,7 +150,10 @@ function setupFavoriteButton(character) {
     button.addEventListener("click", () => {
         const saved = toggleFavorite(character);
         updateFavoriteButton(button, saved);
+        if (saved) button.classList.add("pop");
     });
+
+    button.addEventListener("animationend", () => button.classList.remove("pop"));
 }
 
 init();

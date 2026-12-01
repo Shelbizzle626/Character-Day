@@ -6,13 +6,13 @@ loadHeaderFooter();
 const list = document.querySelector("#favorites-list");
 const status = document.querySelector("#favorites-status");
 
-function favoriteCardTemplate(fav) {
+function favoriteCardTemplate(fav, index) {
     const image = fav.imageUrl
         ? `<img src="${fav.imageUrl}" alt="${fav.name}" loading="lazy">`
         : "";
 
     return `
-    <li class="result-card">
+    <li class="result-card" style="--i: ${index}">
       <a href="character.html?id=${fav.id}">
         ${image}
         <span>${fav.name}</span>

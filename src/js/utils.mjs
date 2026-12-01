@@ -4,6 +4,10 @@ export async function loadTemplate(path) {
     return response.text();
 }
 
+export function loadingTemplate(message) {
+    return `<span class="loading"><span class="spinner" aria-hidden="true"></span>${message}</span>`;
+}
+
 function markCurrentPage() {
     const page = window.location.pathname.split("/").pop() || "index.html";
     document.querySelectorAll("#main-header nav a").forEach((link) => {

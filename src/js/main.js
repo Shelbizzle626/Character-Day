@@ -1,4 +1,4 @@
-import { loadHeaderFooter, getParam } from "./utils.mjs";
+import { loadHeaderFooter, getParam, loadingTemplate } from "./utils.mjs";
 import { searchCharacters } from "./disneyApi.mjs";
 
 loadHeaderFooter();
@@ -8,13 +8,13 @@ const input = document.querySelector("#search-input");
 const status = document.querySelector("#search-status");
 const results = document.querySelector("#results");
 
-function resultCardTemplate(character) {
+function resultCardTemplate(character, index) {
     const image = character.imageUrl
         ? `<img src="${character.imageUrl}" alt="${character.name}" loading="lazy">`
         : "";
 
     return `
-    <li class="result-card">
+    <li class="result-card" style="--i: ${index}">
       <a href="character.html?id=${character._id}">
         ${image}
         <span>${character.name}</span>
@@ -23,7 +23,7 @@ function resultCardTemplate(character) {
 }
 
 async function runSearch(name) {
-    status.textContent = "Searching…";
+    status.innerHTML = loadingTemplate("Searching…");
     results.innerHTML = "";
 
     try {
