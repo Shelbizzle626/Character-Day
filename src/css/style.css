@@ -765,3 +765,34 @@ button:active {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ===== Favorite button on cards ===== */
+.result-card {
+    position: relative;
+}
+
+.card-fav-btn {
+    position: absolute;
+    bottom: 1.7rem;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--navy);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: var(--shadow-soft);
+    transition: background 0.2s;
+}
+
+.card-fav-btn:hover {
+    background: color-mix(in srgb, var(--gold) 25%, white);
+}
+
+.card-fav-btn[aria-pressed="true"] {
+    background: var(--gold);
+}
