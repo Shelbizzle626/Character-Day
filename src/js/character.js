@@ -14,7 +14,7 @@ function listSection(title, items) {
     return `
     <details class="detail-list">
       <summary><span>${title}</span><span class="count">${items.length}</span></summary>
-      <ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>
+      <ul>${items.map((item) => `<li>${typeof item === "string" ? item : item.name ?? ""}</li>`).join("")}</ul>
     </details>`;
 }
 
@@ -41,6 +41,8 @@ function characterTemplate(character) {
         <div class="detail-lists">
           ${listSection("Films", character.films)}
           ${listSection("TV Shows", character.tvShows)}
+          ${listSection("Allies", character.allies)}
+          ${listSection("Enemies", character.enemies)}
         </div>
         ${attractions}
       </div>
