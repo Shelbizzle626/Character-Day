@@ -35,11 +35,9 @@ export function getParam(name) {
 }
 
 export function formatTime(isoString, timeZone) {
-    return new Date(isoString).toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "2-digit",
-        timeZone,
-    });
+    return new Date(isoString)
+        .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone })
+        .replace(":00", "");
 }
 
 export function getLocalStorage(key) {

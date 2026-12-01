@@ -1,6 +1,8 @@
 import { loadHeaderFooter, getParam, loadingTemplate } from "./utils.mjs";
 import { searchCharacters } from "./disneyApi.mjs";
 import { isFavorite, toggleFavorite } from "./favorites.mjs";
+import { getResortHoursToday } from "./themeParksApi.mjs";
+import { parkHoursTemplate } from "./rideTemplates.mjs";
 
 loadHeaderFooter();
 
@@ -90,6 +92,20 @@ window.addEventListener("pageshow", (event) => {
 });
 
 form.addEventListener("submit", handleSearch);
+
+async function loadParkHours() {
+    const banner = document.querySelector("#park-hours-banner");
+
+    try {
+        const parks = await getResortHoursToday();
+        banner.innerHTML = parkHoursTemplate(parks, 2);
+    } catch (error) {
+        console.error(error);
+        banner.remove();
+    }
+}
+
+loadParkHours();
 
 const initialQuery = getParam("q");
 if (initialQuery) {

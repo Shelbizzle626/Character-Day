@@ -1,4 +1,10 @@
 import { formatTime } from "./utils.mjs";
+import { DISNEYLAND_PARKS } from "./themeParksApi.mjs";
+
+const SHORT_PARK_NAMES = {
+    [DISNEYLAND_PARKS.disneyland]: "Disneyland",
+    [DISNEYLAND_PARKS.californiaAdventure]: "California Adventure",
+};
 
 const STATUS_LABELS = {
     CLOSED: "Closed",
@@ -22,19 +28,19 @@ export function rideStatusTemplate(ride) {
     return `<span class="ride-status ${style}">${label}</span>`;
 }
 
-export function parkHoursTemplate(parks) {
+export function parkHoursTemplate(parks, headingLevel = 3) {
     const items = parks
         .map((park) => {
             const text = park.hours
                 ? `${formatTime(park.hours.openingTime, park.timezone)} – ${formatTime(park.hours.closingTime, park.timezone)}`
                 : "Closed today";
-            return `<li><strong>${park.name}:</strong> ${text}</li>`;
+            return `<li><strong>${SHORT_PARK_NAMES[park.id] ?? park.name}:</strong> <span class="hours-time">${text}</span></li>`;
         })
         .join("");
 
     return `
     <div class="park-hours">
-      <h3>Today's Park Hours <small>(Pacific Time)</small></h3>
+      <h${headingLevel}>Today's Park Hours <small>(Pacific Time)</small></h${headingLevel}>
       <ul>${items}</ul>
     </div>`;
 }
