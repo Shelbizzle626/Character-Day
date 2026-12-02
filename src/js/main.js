@@ -1,8 +1,9 @@
-import { loadHeaderFooter, getParam, loadingTemplate } from "./utils.mjs";
+import { loadHeaderFooter, getParam, loadingTemplate, escapeHtml } from "./utils.mjs";
 import { searchCharacters } from "./disneyApi.mjs";
 import { isFavorite, toggleFavorite } from "./favorites.mjs";
 import { getResortHoursToday } from "./themeParksApi.mjs";
 import { parkHoursTemplate } from "./rideTemplates.mjs";
+import { getRecentSearches, addRecentSearch, clearRecentSearches } from "./recentSearches.mjs";
 
 loadHeaderFooter();
 
@@ -10,8 +11,44 @@ const form = document.querySelector("#search-form");
 const input = document.querySelector("#search-input");
 const status = document.querySelector("#search-status");
 const results = document.querySelector("#results");
+const recentBox = document.querySelector("#recent-searches");
+const SUGGESTIONS = ["Mickey Mouse", "Ariel", "Stitch"];
 
 let currentResults = [];
+
+function chipTemplate(term) {
+    const safe = escapeHtml(term);
+    return `<li><button type="button" class="chip" data-term="${safe}">${safe}</button></li>`;
+}
+
+function renderRecentSearches() {
+    const recent = getRecentSearches();
+    const hasRecent = recent.length > 0;
+    const terms = hasRecent ? recent : SUGGESTIONS;
+
+    recentBox.innerHTML = `
+    <span class="recent-label" id="recent-label">${hasRecent ? "Recent:" : "Try:"}</span>
+    <ul class="chip-list" aria-labelledby="recent-label">
+      ${terms.map(chipTemplate).join("")}
+    </ul>
+    ${hasRecent ? `<button type="button" class="chip-clear">Clear</button>` : ""}`;
+}
+
+recentBox.addEventListener("click", (event) => {
+    const chip = event.target.closest(".chip");
+    if (chip) {
+        input.value = chip.dataset.term;
+        form.requestSubmit();
+        return;
+    }
+
+    if (event.target.closest(".chip-clear")) {
+        clearRecentSearches();
+        renderRecentSearches();
+    }
+});
+
+renderRecentSearches();
 
 function resultCardTemplate(character, index) {
     const image = character.imageUrl
@@ -33,6 +70,8 @@ function resultCardTemplate(character, index) {
 async function runSearch(name) {
     status.innerHTML = loadingTemplate("Searching…");
     results.innerHTML = "";
+    addRecentSearch(name);
+    renderRecentSearches();
     const characters = await searchCharacters(name);
     currentResults = characters;
 
