@@ -9,10 +9,10 @@ export default defineConfig({
         emptyOutDir: true,
         rollupOptions: {
             input: {
-                main: resolve(__dirname, "src/index.html"),
-                favorites: resolve(__dirname, "src/favorites.html"),
-                characterDay: resolve(__dirname, "src/character-day.html"),
-                character: resolve(__dirname, "src/character.html"),
+                main: resolve(import.meta.dirname, "src/index.html"),
+                favorites: resolve(import.meta.dirname, "src/favorites.html"),
+                characterDay: resolve(import.meta.dirname, "src/character-day.html"),
+                character: resolve(import.meta.dirname, "src/character.html"),
             }
         }
     }
