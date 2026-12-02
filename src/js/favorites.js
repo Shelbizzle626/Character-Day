@@ -20,7 +20,7 @@ const status = document.querySelector("#favorites-status");
  */
 function favoriteCardTemplate(fav, index) {
     const image = fav.imageUrl
-        ? `<img src="${fav.imageUrl}" alt="${fav.name}" loading="lazy">`
+        ? `<img src="${fav.imageUrl}" alt="${fav.name}" loading="${index < 4 ? "eager" : "lazy"}">`
         : "";
 
     return `
