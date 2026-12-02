@@ -82,7 +82,7 @@ function updateDayButton(button, added) {
 function rideRowTemplate(row) {
     const added = isInDay(row.ride.id);
     return `
-    <li class="ride_row">
+    <li class="ride-row">
       <span class="ride-name">${row.name}</span>
       ${rideStatusTemplate(row.ride)}
       <button type="button" class="day-btn" data-ride-id="${row.ride.id}" aria-pressed="${added}">

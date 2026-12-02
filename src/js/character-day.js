@@ -1,5 +1,5 @@
 import { loadHeaderFooter } from "./utils.mjs";
-import { getDayList, removeRide } from "./characterDay.mjs";
+import { getDayList, removeRide, toggleDone, clearDay } from "./characterDay.mjs";
 import { getResortLive, getResortHoursToday } from "./themeParksApi.mjs";
 import { rideStatusTemplate, parkHoursTemplate } from "./rideTemplates.mjs";
 
@@ -14,8 +14,10 @@ let parkHours = [];
 function dayRideTemplate(saved) {
     const live = liveRides.find((ride) => ride.id === saved.id);
     return `
-    <li class="day-ride">
-      <span class="ride-name">${saved.name}</span>
+    <li class="day-ride${saved.done ? " is-done" : ""}">
+      <input type="checkbox" class="done-check" id="done-${saved.id}"
+        data-ride-id="${saved.id}" ${saved.done ? "checked" : ""}>
+      <label for="done-${saved.id}" class="ride-name">${saved.name}</label>
       ${rideStatusTemplate(live)}
       <a class="ride-character" href="character.html?id=${saved.characterId}">from ${saved.characterName}</a>
       <button type="button" class="remove-btn" data-ride-id="${saved.id}"
@@ -37,6 +39,12 @@ function parkGroupsTemplate(saved) {
         .join("");
 }
 
+function summaryText(saved) {
+    const doneCount = saved.filter((ride) => ride.done).length;
+    const rideWord = saved.length === 1 ? "ride" : "rides";
+    return `${saved.length} ${rideWord} planned · ${doneCount} done`;
+}
+
 function render() {
     const saved = getDayList();
 
@@ -46,24 +54,45 @@ function render() {
         return;
     }
 
-    status.textContent = `${saved.length} ride${saved.length === 1 ? "" : "s"} planned`;
+    status.textContent = summaryText(saved);
 
     if (parkHours.length === 0) {
         dayList.innerHTML = `
       <p>Live ride status is unavailable right now.</p>
       <ul class="ride-list">${saved.map(dayRideTemplate).join("")}</ul>`;
+        `<button type="button" class="remove-btn clear-btn">Clear list</button>`;
         return;
     }
 
-    dayList.innerHTML = parkHoursTemplate(parkHours) + parkGroupsTemplate(saved);
+    dayList.innerHTML =
+        parkHoursTemplate(parkHours) +
+        parkGroupsTemplate(saved) +
+        `<button type="button" class="remove-btn clear-btn">Clear list</button>`;
 }
 
 dayList.addEventListener("click", (event) => {
+    if (event.target.closest(".clear-btn")) {
+        if (confirm("Remove all rides from My Character Day?")) {
+            clearDay();
+            render();
+        }
+        return;
+    }
+
     const button = event.target.closest(".remove-btn");
     if (!button) return;
 
     removeRide(button.dataset.rideId);
     render();
+});
+
+dayList.addEventListener("change", (event) => {
+    const checkbox = event.target.closest(".done-check");
+    if (!checkbox) return;
+
+    const done = toggleDone(checkbox.dataset.rideId);
+    checkbox.closest(".day-ride").classList.toggle("is-done", done);
+    status.textContent = summaryText(getDayList());
 });
 
 async function init() {

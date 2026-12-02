@@ -577,7 +577,16 @@ button:active {
 }
 
 .ride-row .day-btn {
-    grid-area: action;
+    position: relative;
+    min-height: 0;
+    padding: 0.1rem 0.75rem;
+    font-size: 0.85rem;
+}
+
+.ride-row .day-btn::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
 }
 
 /* ===== Larger screens ===== */
@@ -621,10 +630,10 @@ button:active {
 
 .day-ride {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: auto 1fr auto;
     grid-template-areas:
-        "name      status"
-        "character remove";
+        "check name      status"
+        ".     character remove";
     align-items: center;
     gap: 0.35rem 0.75rem;
     padding: 0.75rem 1rem;
@@ -634,10 +643,31 @@ button:active {
     box-shadow: var(--shadow-soft);
 }
 
+.done-check {
+    grid-area: check;
+    width: 1.4rem;
+    height: 1.4rem;
+    margin: 0;
+    accent-color: var(--castle-blue);
+    cursor: pointer;
+}
+
 .day-ride .ride-name {
-    grid-area: name;
-    font-weight: 700;
-    line-height: 1.3;
+    cursor: pointer;
+}
+
+.day-ride.is-done {
+    background: var(--cloud);
+}
+
+.day-ride.is-done .ride-name {
+    color: #5a6170;
+    text-decoration: line-through;
+}
+
+.clear-btn {
+    display: block;
+    margin: 1.5rem auto 0;
 }
 
 .day-ride .ride-status {

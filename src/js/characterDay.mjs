@@ -31,6 +31,20 @@ export function toggleRide(ride, character) {
     return true;
 }
 
+export function toggleDone(rideId) {
+    const list = getDayList();
+    const ride = list.find((item) => item.id === rideId);
+    if (!ride) return false;
+
+    ride.done = !ride.done;
+    setLocalStorage(DAY_KEY, list);
+    return ride.done;
+}
+
+export function clearDay() {
+    setLocalStorage(DAY_KEY, []);
+}
+
 export function removeRide(rideId) {
     const list = getDayList().filter((ride) => ride.id !== rideId);
     setLocalStorage(DAY_KEY, list);
