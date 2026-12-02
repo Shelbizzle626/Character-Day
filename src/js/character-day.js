@@ -1,5 +1,5 @@
 import { loadHeaderFooter } from "./utils.mjs";
-import { getDayList, removeRide, toggleDone, clearDay } from "./characterDay.mjs";
+import { getDayList, removeRide, toggleDone, clearDay, moveRide } from "./characterDay.mjs";
 import { getResortLive, getResortHoursToday } from "./themeParksApi.mjs";
 import { rideStatusTemplate, parkHoursTemplate } from "./rideTemplates.mjs";
 
@@ -11,8 +11,11 @@ const dayList = document.querySelector("#day-list");
 let liveRides = [];
 let parkHours = [];
 
-function dayRideTemplate(saved) {
+function dayRideTemplate(saved, index, group) {
     const live = liveRides.find((ride) => ride.id === saved.id);
+    const isFirst = index === 0;
+    const isLast = index === group.length - 1;
+
     return `
     <li class="day-ride${saved.done ? " is-done" : ""}">
       <input type="checkbox" class="done-check" id="done-${saved.id}"
@@ -22,6 +25,12 @@ function dayRideTemplate(saved) {
       <a class="ride-character" href="character.html?id=${saved.characterId}">from ${saved.characterName}</a>
       <button type="button" class="remove-btn" data-ride-id="${saved.id}"
         aria-label="Remove ${saved.name} from My Character Day">Remove</button>
+      <div class="move-btns">
+        <button type="button" class="move-btn" data-ride-id="${saved.id}" data-direction="-1"
+          aria-label="Move ${saved.name} up" ${isFirst ? "disabled" : ""}>▲</button>
+        <button type="button" class="move-btn" data-ride-id="${saved.id}" data-direction="1"
+          aria-label="Move ${saved.name} down" ${isLast ? "disabled" : ""}>▼</button>
+      </div>
     </li>`;
 }
 
@@ -39,10 +48,33 @@ function parkGroupsTemplate(saved) {
         .join("");
 }
 
+function formatMinutes(total) {
+    if (total < 60) return `${total} min`;
+    const hours = Math.floor(total / 60);
+    const minutes = total % 60;
+    return minutes ? `${hours} hr ${minutes} min` : `${hours} hr`;
+}
+
+function totalWait(saved) {
+    return saved
+        .filter((ride) => !ride.done)
+        .reduce((sum, ride) => {
+            const live = liveRides.find((item) => item.id === ride.id);
+            const wait = live?.status === "OPERATING" ? live.queue?.STANDBY?.waitTime ?? 0 : 0;
+            return sum + wait;
+        }, 0);
+}
+
 function summaryText(saved) {
     const doneCount = saved.filter((ride) => ride.done).length;
     const rideWord = saved.length === 1 ? "ride" : "rides";
-    return `${saved.length} ${rideWord} planned · ${doneCount} done`;
+    const parts = [`${saved.length} ${rideWord}`, `${doneCount} done`];
+
+    if (liveRides.length > 0) {
+        parts.push(`${formatMinutes(totalWait(saved))} total wait`);
+    }
+
+    return parts.join(" · ");
 }
 
 function render() {
@@ -70,7 +102,21 @@ function render() {
         `<button type="button" class="remove-btn clear-btn">Clear list</button>`;
 }
 
+function restoreMoveFocus(rideId, direction) {
+    const buttons = [...dayList.querySelectorAll(`.move-btn[data-ride-id="${rideId}"]`)];
+    const sameButton = buttons.find((b) => b.dataset.direction === direction && !b.disabled);
+    (sameButton ?? buttons.find((b) => !b.disabled))?.focus();
+}
+
 dayList.addEventListener("click", (event) => {
+    const moveButton = event.target.closest(".move-btn");
+    if (moveButton) {
+        const { rideId, direction } = moveButton.dataset;
+        moveRide(rideId, Number(direction));
+        render();
+        restoreMoveFocus(rideId, direction);
+        return;
+    }
     if (event.target.closest(".clear-btn")) {
         if (confirm("Remove all rides from My Character Day?")) {
             clearDay();

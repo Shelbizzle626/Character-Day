@@ -630,10 +630,10 @@ button:active {
 
 .day-ride {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto 1fr auto auto;
     grid-template-areas:
-        "check name      status"
-        ".     character remove";
+        "check name      status move"
+        ".     character remove move";
     align-items: center;
     gap: 0.35rem 0.75rem;
     padding: 0.75rem 1rem;
@@ -653,6 +653,9 @@ button:active {
 }
 
 .day-ride .ride-name {
+    grid-area: name;
+    font-weight: 700;
+    line-height: 1.3;
     cursor: pointer;
 }
 
@@ -692,6 +695,60 @@ button:active {
 .day-ride .remove-btn {
     grid-area: remove;
     justify-self: end;
+}
+
+.move-btns {
+    grid-area: move;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.move-btn {
+    width: 36px;
+    height: 32px;
+    border: none;
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--navy);
+    background: var(--cloud);
+}
+
+.move-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--gold) 30%, white);
+}
+
+.move-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.day-status:not(:empty) {
+    padding: 0.6rem 1rem;
+    border-radius: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--gold) 18%, white);
+}
+
+.day-ride .ride-status,
+.day-ride .remove-btn {
+    min-width: 6.5rem;
+    justify-content: center;
+}
+
+.day-ride .remove-btn {
+    position: relative;
+    min-height: 0;
+    padding: 0.1rem 0.75rem;
+    font-size: 0.85rem;
+}
+
+.day-ride .remove-btn::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
 }
 
 /* ===== Animations ===== */

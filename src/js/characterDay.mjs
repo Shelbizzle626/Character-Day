@@ -31,6 +31,22 @@ export function toggleRide(ride, character) {
     return true;
 }
 
+export function moveRide(rideId, direction) {
+    const list = getDayList();
+    const index = list.findIndex((ride) => ride.id === rideId);
+    if (index < 0) return;
+
+    const parkId = list[index].parkId;
+    let target = index + direction;
+    while (target >= 0 && target < list.length && list[target].parkId !== parkId) {
+        target += direction;
+    }
+    if (target < 0 || target >= list.length) return;
+
+    [list[index], list[target]] = [list[target], list[index]];
+    setLocalStorage(DAY_KEY, list);
+}
+
 export function toggleDone(rideId) {
     const list = getDayList();
     const ride = list.find((item) => item.id === rideId);
