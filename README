@@ -1,0 +1,102 @@
+# Character Day
+
+**Live site:** https://shelbizzle626.github.io/Character-Day/
+**Trello board:** https://trello.com/b/81c2vO8A/disney-characters
+
+Character Day is a mobile-first web app for planning a Disneyland day around your favorite Disney characters. Search for a character to see their picture, movies, and TV shows, plus the Disneyland Resort rides they appear in, each with its live status and current wait time. Save favorite characters and build a "My Character Day" ride list to plan and track your day in the park.
+
+Built as the final project for WDD 330 at BYU-Idaho.
+
+## Features
+
+- **Character search** with result cards, a favorite button on each card, and recent search chips
+- **Character details**: picture, films, TV shows, allies, and enemies in collapsible sections
+- **Disneyland rides** for each character, with live status (Open, Down, Closed) and standby wait times
+- **Today's park hours** for Disneyland Park and Disney California Adventure
+- **Favorites** saved in the browser, with their own page
+- **My Character Day**: a ride list grouped by park, with a total-wait summary, mark-as-done checkboxes, reordering, and a Clear list button
+- **Shareable searches**: the search term is kept in the URL (`?q=`), so Back, refresh, and shared links all show the same results
+- **Mobile-first design** with a bottom tab bar on phones, CSS animations, and support for the Reduce Motion setting
+
+## APIs
+
+| API | Used for |
+|---|---|
+| [Disney API](https://disneyapi.dev/) | Character names, images, films, TV shows, allies, enemies, and park attractions |
+| [ThemeParks.wiki API](https://api.themeparks.wiki/docs/v1/) | Live ride status, wait times, and today's park hours for the Disneyland Resort |
+
+Both APIs are free and need no API key.
+
+## Tech stack
+
+- HTML, CSS, and vanilla JavaScript (ES modules, no JavaScript frameworks or libraries)
+- [Vite](https://vitejs.dev/) for the local dev server and build
+- [ESLint](https://eslint.org/) for code quality
+- GitHub Actions and GitHub Pages for automatic deployment
+- Google Fonts: Fredoka (headings) and Nunito (body)
+
+## Project structure
+
+```
+src/
+├── index.html            Search page (home)
+├── character.html        Character details
+├── favorites.html        Favorite characters
+├── character-day.html    My Character Day ride list
+├── css/style.css         All styles (mobile first)
+├── public/
+│   ├── favicon.svg       App icon
+│   └── partials/         Shared header and footer
+└── js/
+    ├── main.js               Search page script
+    ├── character.js          Character page script
+    ├── favorites.js          Favorites page script
+    ├── character-day.js      My Character Day page script
+    ├── disneyApi.mjs         Disney API requests
+    ├── themeParksApi.mjs     ThemeParks.wiki requests and ride matching
+    ├── rideTemplates.mjs     Shared ride status and park hours templates
+    ├── favorites.mjs         Favorites storage
+    ├── characterDay.mjs      My Character Day storage
+    ├── recentSearches.mjs    Recent searches storage
+    └── utils.mjs             Shared helpers
+```
+
+## Running locally
+
+```bash
+npm install
+npm start          # dev server at http://localhost:5173/Character-Day/
+npm run build      # production build in dist/
+npm run lint       # check the code with ESLint
+```
+
+Every push to `main` builds and deploys the site to GitHub Pages automatically.
+
+## Quality checks
+
+- ESLint (recommended rules): no errors
+- W3C Nu HTML Checker: no errors or warnings on any page
+- Lighthouse: 96 or higher in every category on every page
+- Tested on a phone and on desktop browsers at several screen sizes
+
+## Known limitations
+
+- **Pixar characters are missing.** The Disney API gets its data from the Disney Fandom wiki, and most Pixar characters (such as Nemo, Dory, and Buzz Lightyear) aren't included. Searching for them returns no results, so the app shows a message explaining this. No free, browser-friendly Pixar API exists.
+- **Search is by character name only.** Searching for a movie title, like "Finding Nemo," won't find its characters.
+- **Some character images show a placeholder.** Images are hosted on the Disney Fandom wiki. When the wiki deletes an image, the API still lists its old link, and the wiki returns a gray placeholder image instead.
+- **Characters with the same name can look alike.** For example, several characters are named "Belle," and only their pictures tell them apart.
+- **Allies and enemies are usually empty.** The API returns empty lists for most characters, so these sections only appear when there's data.
+- **Ride matching is name-based.** The two APIs format ride names differently, so rides are matched by comparing simplified names. Unusual name differences could cause a ride to be missed.
+- **No meet-and-greet times.** Disney doesn't publish character meet-and-greet data through any public API, so the app focuses on rides and shows.
+- **Data is saved per browser.** Favorites, My Character Day, and recent searches are stored in localStorage, so they don't carry over to other devices or browsers.
+
+## Future improvements
+
+- Add a local JSON file of Pixar characters and their Disneyland rides (such as Finding Nemo Submarine Voyage, Buzz Lightyear Astro Blasters, and Radiator Springs Racers) and merge it into search results
+- Show each character's first film under their name to tell same-named characters apart
+
+## Author
+
+Shelby Baird
+
+This is a student fan project and is not affiliated with or endorsed by Disney. Character data comes from the Disney API, and park data comes from ThemeParks.wiki.
