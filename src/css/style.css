@@ -41,6 +41,7 @@ body {
 main {
     flex: 1;
     width: 100%;
+    min-height: 100vh;
     max-width: var(--max-width);
     margin: 0 auto;
     padding: 1.5rem 1rem 3rem;
@@ -76,6 +77,7 @@ img {
     justify-content: space-between;
     padding: 0.75rem max(1rem, calc((100% - var(--max-width)) / 2));
     background: var(--navy);
+    min-height: 56px;
 }
 
 .logo {
@@ -148,6 +150,9 @@ body {
 
 /* Tablet and desktop: nav moves into the header */
 @media (min-width: 768px) {
+    #main-header {
+            min-height: 64px;
+        }
     body {
         padding-bottom: 0;
     }
